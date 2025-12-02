@@ -10,7 +10,10 @@ import (
 	deleteProject "url-short/internal/http-server/handlers/project/deleteProject"
 	getAllProjects "url-short/internal/http-server/handlers/project/getAllProjects"
 	getProjectByID "url-short/internal/http-server/handlers/project/getProjectByID"
+	completeTask "url-short/internal/http-server/handlers/tasks/completeTask"
 	createTask "url-short/internal/http-server/handlers/tasks/createTask"
+	deleteTask "url-short/internal/http-server/handlers/tasks/deleteTask"
+	getTask "url-short/internal/http-server/handlers/tasks/getTask"
 	"url-short/internal/storage/sqlite"
 
 	"github.com/go-chi/chi/v5"
@@ -54,6 +57,9 @@ func main() {
 
 	router.Route("/task", func(r chi.Router) {
 		r.Post("/", createTask.New(log, storage))
+		r.Get("/", getTask.New(log, storage))
+		r.Post("/", completeTask.New(log, storage))
+		r.Delete("/{id}", deleteTask.New(log, storage))
 	})
 
 	// TODO: start server

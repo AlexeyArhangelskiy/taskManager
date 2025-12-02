@@ -150,3 +150,45 @@ func (s *Storage) CreateTask(projectID int, title string) (int, error) {
 
 	return int(id), nil
 }
+
+func (s *Storage) GetTask(taskID int) (*Task, error) {
+	const op = "storage.sqlite.getTask"
+
+	query := "SELECT id, project_id, title, completed FROM tasks WHERE id = ?"
+	row := s.db.QueryRow(query, taskID)
+
+	var t Task
+	if err := row.Scan(&t.ID, &t.ProjectID, &t.Title, &t.Completed); err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("%s: failed to scan task row: %w", op, err)
+	}
+
+	return &t, nil
+}
+
+func (s *Storage) DeleteTask(taskID int) error {
+	const op = "storage.sqlite.deleteTask"
+	query := "DELETE FROM tasks WHERE id = ?"
+
+	_, err := s.db.Exec(query, taskID)
+	if err != nil {
+		return fmt.Errorf("%s: failed to delete task: %w", op, err)
+	}
+
+	return nil
+}
+
+func (s *Storage) CompleteTask(taskID int) error {
+	const op = "storage.sqlite.completeTask"
+
+	query := "UPDATE tasks SET completed = 1 WHERE id = ?"
+
+	_, err := s.db.Exec(query, taskID)
+	if err != nil {
+		return fmt.Errorf("%s: failed to complete task: %w", op, err)
+	}
+
+	return nil
+}
